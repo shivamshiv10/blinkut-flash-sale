@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+logs/
+**/application-local.properties
+.env
+.env.*
+!.env.example
