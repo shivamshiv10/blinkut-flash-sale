@@ -11,6 +11,9 @@ Architecture, data model, and trade-offs: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 
 Original design notes: [`DESIGN.md`](DESIGN.md)
 
+OpenAPI: [`docs/openapi.yaml`](docs/openapi.yaml)  
+Event schemas: [`docs/events.md`](docs/events.md)
+
 ## What it does
 
 1. Test setup loads stock and creates user tokens.
@@ -240,6 +243,8 @@ Tokens live in Redis as `auth:token:{token}`.
 
 Keep these paths unchanged.
 
+Full request and response contracts: [`docs/openapi.yaml`](docs/openapi.yaml).
+
 | API | Auth | Service |
 |---|---|---|
 | `POST /api/eval/setup` | none, eval only | Inventory |
@@ -319,6 +324,7 @@ These stay off the Gateway.
 | Feature | Status |
 |---|---|
 | Gateway routing for required public APIs | Done |
+| OpenAPI and event schemas | Done |
 | Eval setup, tokens in Redis | Done |
 | Atomic reserve, sold-out `409` | Done |
 | Per-user reserve rate limit `429` | Done |
@@ -361,6 +367,8 @@ blinkut-flash-sale/
   ARCHITECTURE.md
   DESIGN.md
   db/schema.sql
+  docs/openapi.yaml
+  docs/events.md
   docker-compose.yml
   .env.example
   gateway/

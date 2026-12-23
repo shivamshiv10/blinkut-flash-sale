@@ -1,0 +1,621 @@
+openapi: 3.0.3
+info:
+  title: Blinkut Flash Sale API
+  version: 1.0.0
+  description: |
+    Public flash-sale API. Clients call the Gateway only.
+    JSON fields are snake_case.
+
+    Live server: http://8.231.122.220:8080
+    Local server: http://localhost:8080
+
+    Event schemas: docs/events.md
+servers:
+  - url: http://8.231.122.220:8080
+    description: Live Gateway
+  - url: http://localhost:8080
+    description: Local Gateway
+tags:
+  - name: Eval
+  - name: Inventory
+  - name: Checkout
+  - name: Catalog
+  - name: Health
+  - name: Internal
+paths:
+  /actuator/health:
+    get:
+      tags: [Health]
+      summary: Gateway health
+      operationId: getHealth
+      responses:
+        "200":
+          description: Gateway is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP
+  /api/eval/setup:
+    post:
+      tags: [Eval]
+      summary: Seed stock and create user tokens
+      description: |
+        Works only when EVAL_ENDPOINTS_ENABLED=true. Otherwise 404.
+        No Bearer token.
+      operationId: evalSetup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetupRequest"
+            example:
+              store_id: s1
+              product_id: p1
+              stock: 10
+              users: 2
+      responses:
+        "200":
+          description: Stock seeded and tokens created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetupResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          description: Eval endpoints are disabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/cart/reserve:
+    post:
+      tags: [Inventory]
+      summary: Reserve stock
+      operationId: reserve
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReserveRequest"
+            example:
+              store_id: s1
+              product_id: p1
+              qty: 1
+      responses:
+        "200":
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReserveResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Product is not seeded for this store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: PRODUCT_NOT_FOUND
+                message: Product is not seeded for this store
+        "409":
+          description: Not enough stock
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: SOLD_OUT
+                message: Not enough stock
+        "429":
+          description: Per-user reserve rate limit exceeded
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                example: 1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: RATE_LIMITED
+                message: Too many reserve requests
+  /api/checkout:
+    post:
+      tags: [Checkout]
+      summary: Create an order from a reservation
+      operationId: checkout
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - name: X-Payment-Outcome
+          in: header
+          required: false
+          description: Eval only. SUCCESS, FAIL, or TIMEOUT. If omitted, checkout sends SUCCESS.
+          schema:
+            type: string
+            enum: [SUCCESS, FAIL, TIMEOUT]
+        - name: X-Correlation-Id
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+            example:
+              reservation_id: 9f0c2c1a-1111-2222-3333-444444444444
+      responses:
+        "200":
+          description: Order created, or the stored response for the same Idempotency-Key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Reservation invalid, or Idempotency-Key reused with a different body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/orders/{id}:
+    get:
+      tags: [Checkout]
+      summary: Read one order
+      operationId: getOrder
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderResponse"
+              example:
+                id: af1e09d6-108a-4957-83e6-9c9d6a35e852
+                status: CONFIRMED
+                reservation_id: fd10d921-cff5-4616-91b5-0f0684ead166
+                store_id: s1
+                product_id: p1
+                qty: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/payments/webhook:
+    post:
+      tags: [Checkout]
+      summary: Payment result webhook
+      description: |
+        No Bearer token. Checkout verifies X-Signature over the raw body.
+
+        X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>
+        Deployment secret: whsec_aiopen_r2_test
+      operationId: paymentWebhook
+      parameters:
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            example: t=1766480000,v1=abcdef
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookRequest"
+      responses:
+        "200":
+          description: Webhook accepted, including a duplicate event_id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Signature missing, invalid, or too old
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: INVALID_SIGNATURE
+                message: Webhook signature is invalid
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/stores/{storeId}/products:
+    get:
+      tags: [Catalog]
+      summary: List products for one store
+      description: Served from Catalog read model and Redis cache. Does not call Inventory.
+      operationId: getStoreProducts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: s1
+      responses:
+        "200":
+          description: Store products. products may be empty if the store has no view yet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreProductsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /internal/reservations/{id}:
+    get:
+      tags: [Internal]
+      summary: Read one reservation
+      servers:
+        - url: http://localhost:8081
+          description: Inventory, local only. Not public on the live VM.
+      operationId: getReservation
+      security:
+        - internalKey: []
+      parameters:
+        - $ref: "#/components/parameters/ReservationId"
+      responses:
+        "200":
+          description: Reservation found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservationResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Reservation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /internal/reservations/{id}/confirm:
+    post:
+      tags: [Internal]
+      summary: Confirm a reservation after payment success
+      servers:
+        - url: http://localhost:8081
+      operationId: confirmReservation
+      security:
+        - internalKey: []
+      parameters:
+        - $ref: "#/components/parameters/ReservationId"
+      responses:
+        "200":
+          description: Reservation confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservationResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Reservation is no longer RESERVED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /internal/reservations/{id}/release:
+    post:
+      tags: [Internal]
+      summary: Release a reservation after fail, timeout, or cancel
+      servers:
+        - url: http://localhost:8081
+      operationId: releaseReservation
+      security:
+        - internalKey: []
+      parameters:
+        - $ref: "#/components/parameters/ReservationId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReleaseRequest"
+      responses:
+        "200":
+          description: Reservation released
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservationResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Reservation is no longer RESERVED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /internal/payments:
+    post:
+      tags: [Internal]
+      summary: Start a mock payment
+      servers:
+        - url: http://localhost:8085
+          description: Payment mock, local only. Not public on the live VM.
+      operationId: createPayment
+      security:
+        - internalKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+      responses:
+        "200":
+          description: Payment created, or the existing payment for the same order_id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatePaymentResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/eval/replay:
+    post:
+      tags: [Internal]
+      summary: Rebuild Catalog from the Redis stream
+      servers:
+        - url: http://localhost:8083
+          description: Catalog, local only. Not public on the live VM.
+      operationId: catalogReplay
+      responses:
+        "200":
+          description: Replay finished
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: replayed
+        "404":
+          description: Eval endpoints are disabled
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token from POST /api/eval/setup
+    internalKey:
+      type: apiKey
+      in: header
+      name: X-Internal-Key
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        example: checkout-1
+    ReservationId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Missing or invalid auth
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: UNAUTHORIZED
+            message: Bearer token required
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    SetupRequest:
+      type: object
+      required: [store_id, product_id, stock, users]
+      properties:
+        store_id:
+          type: string
+        product_id:
+          type: string
+        stock:
+          type: integer
+          minimum: 0
+        users:
+          type: integer
+          minimum: 1
+    SetupResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserToken"
+    UserToken:
+      type: object
+      properties:
+        id:
+          type: string
+        token:
+          type: string
+    ReserveRequest:
+      type: object
+      required: [store_id, product_id, qty]
+      properties:
+        store_id:
+          type: string
+        product_id:
+          type: string
+        qty:
+          type: integer
+          minimum: 1
+    ReserveResponse:
+      type: object
+      properties:
+        reservation_id:
+          type: string
+    CheckoutRequest:
+      type: object
+      required: [reservation_id]
+      properties:
+        reservation_id:
+          type: string
+    OrderResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [PENDING_PAYMENT, CONFIRMED, FAILED, CANCELLED]
+        reservation_id:
+          type: string
+        store_id:
+          type: string
+        product_id:
+          type: string
+        qty:
+          type: integer
+    WebhookRequest:
+      type: object
+      required: [event_id, order_id, status]
+      properties:
+        event_id:
+          type: string
+        payment_id:
+          type: string
+        order_id:
+          type: string
+        reservation_id:
+          type: string
+        status:
+          type: string
+          enum: [SUCCEEDED, FAILED]
+    StoreProductsResponse:
+      type: object
+      properties:
+        store_id:
+          type: string
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+    Product:
+      type: object
+      properties:
+        product_id:
+          type: string
+        name:
+          type: string
+        available:
+          type: integer
+        reserved:
+          type: integer
+        confirmed_qty:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+    ReservationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        reservation_id:
+          type: string
+        store_id:
+          type: string
+        product_id:
+          type: string
+        user_id:
+          type: string
+        qty:
+          type: integer
+        status:
+          type: string
+          enum: [RESERVED, CONFIRMED, RELEASED, EXPIRED]
+    ReleaseRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          example: PAYMENT_FAILED
+    CreatePaymentRequest:
+      type: object
+      properties:
+        order_id:
+          type: string
+        reservation_id:
+          type: string
+        outcome:
+          type: string
+          enum: [SUCCESS, FAIL, TIMEOUT]
+        correlation_id:
+          type: string
+    CreatePaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        status:
+          type: string
+          example: PENDING

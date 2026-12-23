@@ -4,6 +4,8 @@ This file describes the system that is implemented in this repo: services, reque
 
 Design intent and the original brief live in [`DESIGN.md`](DESIGN.md). Setup and API usage live in [`README.md`](README.md).
 
+OpenAPI contracts: [`docs/openapi.yaml`](docs/openapi.yaml). Event payloads: [`docs/events.md`](docs/events.md).
+
 Live public API: `http://8.231.122.220:8080`. Local public API: `http://localhost:8080`. Only Gateway port `8080` is public on the live VM.
 
 ## In one line
@@ -208,7 +210,9 @@ MySQL is the source of truth for stock and orders. Redis is not the event store 
 
 ## Events
 
-Envelope fields: `event_id`, `event_type`, `occurred_at`, `aggregate_id`, `sequence_no`, `payload`.
+Full payload schemas: [`docs/events.md`](docs/events.md).
+
+Envelope fields: `event_id`, `event_type`, `occurred_at`, `aggregate_id`, `sequence_no`, `payload`. Inventory reserve, confirm, and release events also copy `reservation_id` onto the envelope.
 
 | Event | Publisher | Consumer |
 |---|---|---|
@@ -269,6 +273,7 @@ Tables are created once from `db/schema.sql`. Services use `ddl-auto=none` and d
 Implemented:
 
 - Required public APIs on Gateway
+- OpenAPI and event schemas
 - Atomic reserve, confirm, release, TTL
 - Checkout saga, idempotency, signed webhook, timeout cancel
 - Catalog consumer, cache, replay
