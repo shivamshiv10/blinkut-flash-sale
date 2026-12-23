@@ -52,7 +52,7 @@ Catalog also uses Redis:
 
 ## APIs
 
-Public API goes through the Gateway at `http://localhost:8080`.
+Public API goes through the Gateway. Live: `http://8.231.122.220:8080`. Local: `http://localhost:8080`.
 
 | API | Who calls it | What it does |
 |---|---|---|
@@ -60,7 +60,7 @@ Public API goes through the Gateway at `http://localhost:8080`.
 
 This call needs a Bearer token.
 
-Eval API stays off the Gateway. Call Catalog directly on port `8083`.
+Eval API stays off the Gateway. Call Catalog directly on port `8083`. On the live VM port `8083` is not public.
 
 | API | What it does |
 |---|---|
@@ -95,7 +95,7 @@ The payload is a full stock snapshot, not a plus/minus change. That is why Catal
 ## Step 2 — get store products
 
 ```http
-GET http://localhost:8080/api/stores/s1/products
+GET http://8.231.122.220:8080/api/stores/s1/products
 Authorization: Bearer <token>
 ```
 
@@ -275,4 +275,4 @@ cd C:\Code\blinkut-flash-sale\catalog-service
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Catalog is ready when it is listening on port `8083`. Public product reads still go to the Gateway on port `8080`.
+Catalog is ready when it is listening on port `8083`. Public product reads still go to the Gateway. Local: `http://localhost:8080`. Live: `http://8.231.122.220:8080`.

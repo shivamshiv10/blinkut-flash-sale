@@ -48,15 +48,15 @@ Notification also uses Redis stream `blinkut.events` with consumer group `notifi
 
 ## APIs
 
-Notification has no public API and no internal business API. The Gateway does not route anything to port `8084`.
+Notification has no public API and no internal business API. The Gateway does not route anything to port `8084`. On the live VM this port is not public.
 
-The only HTTP endpoint is health:
+The only HTTP endpoint is health. Local:
 
 ```text
 http://localhost:8084/actuator/health
 ```
 
-To test Notification, run a checkout, then read MySQL.
+To test Notification, run a checkout on the Gateway, then read MySQL. Live public checkout goes to `http://8.231.122.220:8080`.
 
 ## Step 1 — Checkout publishes an order event
 
@@ -207,4 +207,4 @@ cd C:\Code\blinkut-flash-sale\notification-worker
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Notification is ready when it is listening on port `8084`. There is no Postman call for the business flow. After checkout, check the `notifications` table.
+Notification is ready when it is listening on port `8084`. There is no Postman call for the business flow. After checkout on the Gateway, check the `notifications` table. Live checkout uses `http://8.231.122.220:8080`.

@@ -2,7 +2,10 @@
 
 Blinkut Flash Sale is a backend for a festival drop. Users reserve limited stock, check out, and pay. The system must not sell more units than exist, must not create two orders for the same checkout key, and must show catalog stock within seconds of a reserve, confirm, or release.
 
-Public API: `http://localhost:8080`
+Live public API: `http://8.231.122.220:8080`  
+Local public API: `http://localhost:8080`
+
+Health: [`http://8.231.122.220:8080/actuator/health`](http://8.231.122.220:8080/actuator/health) should return `{"status":"UP"}`.
 
 Architecture, data model, and trade-offs: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 
@@ -46,7 +49,39 @@ Service notes:
 
 This repo does not create tables on startup. Hibernate `ddl-auto` is `none`. Create the schema first.
 
-## Setup
+## Docker Compose
+
+This is the path for a live server. Compose starts its own MySQL and Redis. It does not use the MySQL on your laptop.
+
+```powershell
+copy .env.example .env
+```
+
+Edit `.env` and set `MYSQL_PASSWORD`. Then start Compose. Each service Dockerfile builds its own jar:
+
+```powershell
+docker compose up -d --build
+```
+
+Local Compose public API: `http://localhost:8080`
+
+The current live deploy is on a Google Cloud VM:
+
+```text
+http://8.231.122.220:8080
+```
+
+Only port `8080` is public. Ports `8081`–`8085`, MySQL, and Redis stay inside the VM. Keep that VM running until 31 Jan.
+
+To deploy another server, clone this repo, copy `.env`, open port `8080`, then run the same Compose command. Point the submit form at `http://SERVER_IP:8080`.
+
+Stop:
+
+```powershell
+docker compose down
+```
+
+## Local setup without Docker for the Java services
 
 ### 1. Start MySQL and Redis
 
@@ -125,8 +160,12 @@ http://localhost:8085/actuator/health
 Services read these environment variables. If a variable is missing, the default in `application.properties` is used.
 
 ```bash
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
 MYSQL_USER=root
 MYSQL_PASSWORD=
+REDIS_HOST=localhost
+REDIS_PORT=6379
 EVAL_ENDPOINTS_ENABLED=true
 INTERNAL_API_KEY=dev-internal-key
 WEBHOOK_SECRET=whsec_aiopen_r2_test
@@ -144,12 +183,30 @@ CHECKOUT_WEBHOOK_URL=http://localhost:8082/api/payments/webhook
 `INTERNAL_API_KEY` must match on Inventory, Checkout, and Payment.  
 `WEBHOOK_SECRET` must match on Checkout and Payment.
 
+## Live test
+
+Use the live Gateway for public API tests:
+
+```text
+http://8.231.122.220:8080
+```
+
+Open this in the browser:
+
+```text
+http://8.231.122.220:8080/actuator/health
+```
+
+Expected: `{"status":"UP"}`. There is no website UI. `/` returns `404`. POST APIs need Postman or curl.
+
+The happy-path examples below use the live URL. For a local run, replace `http://8.231.122.220:8080` with `http://localhost:8080`.
+
 ## Test logins
 
 There is no static username/password. `POST /api/eval/setup` creates users and bearer tokens.
 
 ```http
-POST http://localhost:8080/api/eval/setup
+POST http://8.231.122.220:8080/api/eval/setup
 Content-Type: application/json
 
 {
@@ -197,7 +254,7 @@ Keep these paths unchanged.
 Reserve:
 
 ```http
-POST http://localhost:8080/api/cart/reserve
+POST http://8.231.122.220:8080/api/cart/reserve
 Authorization: Bearer tok_...
 Content-Type: application/json
 
@@ -211,7 +268,7 @@ Content-Type: application/json
 Checkout:
 
 ```http
-POST http://localhost:8080/api/checkout
+POST http://8.231.122.220:8080/api/checkout
 Authorization: Bearer tok_...
 Idempotency-Key: checkout-1
 Content-Type: application/json
@@ -232,14 +289,14 @@ Allowed values: `SUCCESS`, `FAIL`, `TIMEOUT`. If omitted, checkout sends `SUCCES
 Then poll:
 
 ```http
-GET http://localhost:8080/api/orders/ORDER_ID
+GET http://8.231.122.220:8080/api/orders/ORDER_ID
 Authorization: Bearer tok_...
 ```
 
 Catalog:
 
 ```http
-GET http://localhost:8080/api/stores/s1/products
+GET http://8.231.122.220:8080/api/stores/s1/products
 Authorization: Bearer tok_...
 ```
 
@@ -280,7 +337,8 @@ These stay off the Gateway.
 | Prometheus / Grafana | Not implemented |
 | Ops copilot | Not implemented |
 | k6 load report | Not implemented |
-| Docker Compose / public deploy | Not implemented |
+| Docker Compose | Done |
+| Public deploy | Done. Live URL `http://8.231.122.220:8080` until 31 Jan |
 
 ## AI usage log
 
@@ -303,6 +361,8 @@ blinkut-flash-sale/
   ARCHITECTURE.md
   DESIGN.md
   db/schema.sql
+  docker-compose.yml
+  .env.example
   gateway/
   inventory-service/
   checkout-service/

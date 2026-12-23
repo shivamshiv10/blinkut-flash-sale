@@ -8,7 +8,10 @@ Festival night, 8 PM. Blinkut drops 50,000 units of 20 hot products across 500 d
 
 This design must ensure that during the spike **not a single extra unit is sold**, checkout stays idempotent, and catalog stock is correct within seconds.
 
-This document is design only. Code will be written after this.
+This document is the original design. The implemented system is documented in [`README.md`](README.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+Live public API: `http://8.231.122.220:8080`  
+Local public API: `http://localhost:8080`
 
 ---
 
@@ -715,7 +718,10 @@ The grader will rerun a smaller version. The script must be configurable: `BASE_
 
 ## 13. Local test cases
 
-All of these run on `localhost:8080`, eval on, payment delay ~300ms, reservation TTL 2s for one case, otherwise 2 min.
+All of these run on the public Gateway, eval on, payment delay ~300ms, reservation TTL 2s for one case, otherwise 2 min.
+
+Live: `http://8.231.122.220:8080`  
+Local: `http://localhost:8080`
 
 | # | Case | How | Pass |
 |---|---|---|---|

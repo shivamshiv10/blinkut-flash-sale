@@ -47,7 +47,7 @@ Payment mock does not use Redis.
 
 ## APIs
 
-There is no public Payment API on the Gateway.
+There is no public Payment API on the Gateway. On the live VM port `8085` is not public. Public payment results show up through Checkout on `http://8.231.122.220:8080`.
 
 | API | Who calls it | What it does |
 |---|---|---|
@@ -61,7 +61,7 @@ Payment mock then calls Checkout:
 |---|---|---|
 | `POST /api/payments/webhook` | Checkout `:8082` | Sends `SUCCEEDED` or `FAILED` |
 
-The local webhook URL is `http://localhost:8082/api/payments/webhook`. Payment mock does not send the webhook through the Gateway.
+The local webhook URL is `http://localhost:8082/api/payments/webhook`. On Docker Compose the webhook URL is the Checkout service name inside the VM. Payment mock does not send the webhook through the Gateway. An outside caller can still post a signed webhook to the live Gateway: `http://8.231.122.220:8080/api/payments/webhook`.
 
 ## Step 1 — create payment
 

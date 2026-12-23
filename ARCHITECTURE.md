@@ -4,6 +4,8 @@ This file describes the system that is implemented in this repo: services, reque
 
 Design intent and the original brief live in [`DESIGN.md`](DESIGN.md). Setup and API usage live in [`README.md`](README.md).
 
+Live public API: `http://8.231.122.220:8080`. Local public API: `http://localhost:8080`. Only Gateway port `8080` is public on the live VM.
+
 ## In one line
 
 Gateway is the only public entry. Inventory owns stock. Checkout owns orders. Catalog owns the product read model. Payment mock owns fake payments. Redis carries tokens, rate limits, cache, and events.
@@ -272,6 +274,8 @@ Implemented:
 - Catalog consumer, cache, replay
 - Notification consumer
 - Per-user reserve rate limit
+- Docker Compose
+- Public deploy at `http://8.231.122.220:8080`
 
 Later:
 
@@ -280,7 +284,6 @@ Later:
 - Prometheus / Grafana
 - Ops copilot
 - k6 report
-- Docker Compose and a public always-on deploy
 
 ## Ports
 

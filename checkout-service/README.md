@@ -54,7 +54,7 @@ Order columns that matter while testing:
 
 ## APIs
 
-Public APIs go through the Gateway at `http://localhost:8080`.
+Public APIs go through the Gateway. Live: `http://8.231.122.220:8080`. Local: `http://localhost:8080`.
 
 | API | Who calls it | What it does |
 |---|---|---|
@@ -80,7 +80,7 @@ Internal calls need the header `X-Internal-Key`.
 The user already reserved stock and has a `reservation_id`:
 
 ```http
-POST http://localhost:8080/api/checkout
+POST http://8.231.122.220:8080/api/checkout
 Authorization: Bearer <token>
 Idempotency-Key: checkout-1
 Content-Type: application/json
@@ -130,7 +130,7 @@ Content-Type: application/json
 An outside caller can also send the webhook through the Gateway:
 
 ```text
-POST http://localhost:8080/api/payments/webhook
+POST http://8.231.122.220:8080/api/payments/webhook
 ```
 
 Checkout then:
@@ -145,7 +145,7 @@ If Inventory confirm returns `409` because the reservation is no longer active, 
 ## Step 3 — read the order
 
 ```http
-GET http://localhost:8080/api/orders/{id}
+GET http://8.231.122.220:8080/api/orders/{id}
 Authorization: Bearer <token>
 ```
 
@@ -322,4 +322,4 @@ cd C:\Code\blinkut-flash-sale\checkout-service
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Checkout is ready when it is listening on port `8082`. Public calls still go to the Gateway on port `8080`.
+Checkout is ready when it is listening on port `8082`. Public calls still go to the Gateway. Local: `http://localhost:8080`. Live: `http://8.231.122.220:8080`. Direct Checkout port `8082` is not public on the live VM.
