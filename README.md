@@ -9,7 +9,7 @@ Health: [`http://8.231.122.220:8080/actuator/health`](http://8.231.122.220:8080/
 
 Architecture, data model, and trade-offs: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 
-Original design notes: [`DESIGN.md`](DESIGN.md)
+Design notes: [`DESIGN.md`](DESIGN.md)
 
 OpenAPI: [`docs/openapi.yaml`](docs/openapi.yaml)  
 Event schemas: [`docs/events.md`](docs/events.md)
@@ -337,47 +337,6 @@ These stay off the Gateway.
 | `POST /internal/payments` | 8085 | `X-Internal-Key` |
 | `POST /api/eval/replay` | 8083 | none, eval only |
 | `POST /api/eval/config` | Gateway | none, eval only |
-
-## Feature status
-
-| Feature | Status |
-|---|---|
-| Gateway routing for required public APIs | Done |
-| OpenAPI and event schemas | Done |
-| Eval setup, tokens in Redis | Done |
-| Atomic reserve, sold-out `409` | Done |
-| Per-user reserve rate limit `429` | Done |
-| Waiting room | Done |
-| Reservation TTL release | Done |
-| Checkout + `Idempotency-Key` | Done |
-| Payment mock SUCCESS / FAIL / TIMEOUT | Done |
-| Signed webhook | Done |
-| Payment timeout cancel | Done |
-| Catalog read model + 15s cache | Done |
-| Catalog replay | Done, Catalog port `8083` only |
-| Notification rows from `order.*` events | Done |
-| Outbox to Redis stream `blinkut.events` | Done |
-| Chaos pause/resume | Not implemented |
-| DLQ replay | Not implemented |
-| Prometheus / Grafana | Not implemented |
-| Ops copilot | Not implemented |
-| Automated API tests | Done |
-| k6 load report | Done. Live run oversell `0` |
-| Docker Compose | Done |
-| Public deploy | Done. Live URL `http://8.231.122.220:8080` until 31 Jan |
-
-## AI usage log
-
-AI was used as a coding assistant during this project. The submitted code and docs were reviewed against the running services.
-
-| Area | How AI was used |
-|---|---|
-| Service explanation | Walked through controllers, filters, checkout, catalog, payment, and notification |
-| Local debugging | Helped with curl, Postman, MySQL, and Redis checks |
-| Code changes | Added class-level `@RequestMapping`, removed Flyway after tables already existed in `db/schema.sql` |
-| Docs | Service READMEs, flow diagrams, `DESIGN.md` English translation, this README, `ARCHITECTURE.md` |
-
-The author is responsible for the design choices, the running system, and explaining every submitted line.
 
 ## Repo layout
 

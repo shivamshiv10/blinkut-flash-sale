@@ -2,7 +2,7 @@
 
 This file describes the system that is implemented in this repo: services, request flow, data model, and the trade-offs behind those choices.
 
-Design intent and the original brief live in [`DESIGN.md`](DESIGN.md). Setup and API usage live in [`README.md`](README.md).
+Design notes live in [`DESIGN.md`](DESIGN.md). Setup and API usage live in [`README.md`](README.md).
 
 OpenAPI contracts: [`docs/openapi.yaml`](docs/openapi.yaml). Event payloads: [`docs/events.md`](docs/events.md).
 
@@ -58,6 +58,62 @@ flowchart LR
 ```
 
 The client never calls Inventory, Checkout, or Catalog ports for the required public APIs. Checkout calls Inventory and Payment directly with `X-Internal-Key`. Payment mock sends the webhook to Checkout `:8082`. An outside caller can also send the webhook through Gateway `/api/payments/webhook`.
+
+### Public request path
+
+The client talks only to the Gateway. The Gateway reads the path and forwards the call.
+
+```mermaid
+flowchart TD
+  U[User / Postman / test]
+  G[Gateway :8080]
+  I[Inventory :8081<br/>stock]
+  C[Checkout :8082<br/>order]
+  K[Catalog :8083<br/>products]
+
+  U --> G
+  G -->|setup, reserve| I
+  G -->|checkout, order, webhook| C
+  G -->|store products| K
+```
+
+### Buy flow
+
+```mermaid
+flowchart TD
+  A[1. Setup<br/>stock + tokens]
+  B[2. Reserve<br/>stock hold]
+  C[3. Checkout<br/>order PENDING_PAYMENT]
+  D[4. Payment mock]
+  E{Payment result?}
+  F[5a. CONFIRMED<br/>stock sold]
+  G[5b. FAILED / CANCELLED<br/>stock wapas]
+  H[6. Catalog stock update]
+
+  A --> B --> C --> D --> E
+  E -->|SUCCESS| F --> H
+  E -->|FAIL or TIMEOUT| G --> H
+```
+
+### Async event path
+
+Inventory and Checkout write the event to the MySQL outbox first, then publish it to Redis. Catalog applies stock events. Notification stores order events.
+
+```mermaid
+flowchart TD
+  I[Inventory]
+  C[Checkout]
+  O[(MySQL outbox)]
+  R[(Redis stream)]
+  K[Catalog]
+  N[Notification]
+
+  I -->|stock event| O
+  C -->|order event| O
+  O --> R
+  R -->|inventory.*| K
+  R -->|order.*| N
+```
 
 ## Service ownership
 
