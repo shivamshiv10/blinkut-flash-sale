@@ -73,6 +73,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /api/eval/config:
+    post:
+      tags: [Eval]
+      summary: Set waiting-room inflight cap
+      description: Eval only. Used to force waiting-room 429 responses in tests.
+      operationId: evalConfig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reserve_max_inflight]
+              properties:
+                reserve_max_inflight:
+                  type: integer
+                  minimum: 1
+            example:
+              reserve_max_inflight: 1
+      responses:
+        "200":
+          description: Cap updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reserve_max_inflight:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          description: Eval endpoints are disabled
   /api/cart/reserve:
     post:
       tags: [Inventory]
@@ -120,7 +153,7 @@ paths:
                 error: SOLD_OUT
                 message: Not enough stock
         "429":
-          description: Per-user reserve rate limit exceeded
+          description: Per-user rate limit or waiting room. Retry-After is 1.
           headers:
             Retry-After:
               schema:
@@ -130,9 +163,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error: RATE_LIMITED
-                message: Too many reserve requests
+              examples:
+                rateLimited:
+                  value:
+                    error: RATE_LIMITED
+                    message: Too many reserve requests
+                waitingRoom:
+                  value:
+                    error: WAITING_ROOM
+                    message: Product is busy, wait and retry
+                    waiting_room: true
+                    position: 3
   /api/checkout:
     post:
       tags: [Checkout]
@@ -469,6 +510,10 @@ components:
           type: string
         message:
           type: string
+        waiting_room:
+          type: boolean
+        position:
+          type: integer
     SetupRequest:
       type: object
       required: [store_id, product_id, stock, users]

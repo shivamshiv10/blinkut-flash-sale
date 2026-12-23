@@ -44,7 +44,7 @@ The notification worker and payment mock are not public. Their work happens inte
 The whole decision lives in `application.properties`. There is no business logic in Java. `GatewayApplication` only starts Spring Boot.
 
 ```properties
-# /api/eval/setup and /api/cart/...  -> Inventory 8081
+# /api/eval/setup, /api/eval/config and /api/cart/...  -> Inventory 8081
 # /api/checkout, /api/orders/..., /api/payments/webhook -> Checkout 8082
 # /api/stores/... -> Catalog 8083
 ```
@@ -52,6 +52,7 @@ The whole decision lives in `application.properties`. There is no business logic
 | Client calls this | Gateway forwards to |
 |---|---|
 | `POST /api/eval/setup` | Inventory `:8081` |
+| `POST /api/eval/config` | Inventory `:8081` |
 | `POST /api/cart/reserve` | Inventory `:8081` |
 | `POST /api/checkout` | Checkout `:8082` |
 | `GET /api/orders/{id}` | Checkout `:8082` |

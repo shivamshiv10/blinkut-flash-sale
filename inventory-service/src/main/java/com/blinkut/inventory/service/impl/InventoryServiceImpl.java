@@ -16,6 +16,7 @@ import com.blinkut.inventory.repository.InventoryStockRepository;
 import com.blinkut.inventory.repository.OutboxRepository;
 import com.blinkut.inventory.repository.ReservationRepository;
 import com.blinkut.inventory.service.InventoryService;
+import com.blinkut.inventory.service.WaitingRoom;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
@@ -38,6 +39,7 @@ public class InventoryServiceImpl implements InventoryService {
   private final StringRedisTemplate redis;
   private final ObjectMapper mapper;
   private final BlinkutProperties properties;
+  private final WaitingRoom waitingRoom;
 
   public InventoryServiceImpl(
       InventoryStockRepository stockRepository,
@@ -45,13 +47,15 @@ public class InventoryServiceImpl implements InventoryService {
       OutboxRepository outboxRepository,
       StringRedisTemplate redis,
       ObjectMapper mapper,
-      BlinkutProperties properties) {
+      BlinkutProperties properties,
+      WaitingRoom waitingRoom) {
     this.stockRepository = stockRepository;
     this.reservationRepository = reservationRepository;
     this.outboxRepository = outboxRepository;
     this.redis = redis;
     this.mapper = mapper;
     this.properties = properties;
+    this.waitingRoom = waitingRoom;
   }
 
   @Override
@@ -100,35 +104,51 @@ public class InventoryServiceImpl implements InventoryService {
     }
     enforceRateLimit(userId);
 
-    int updated = stockRepository.reserveStock(request.getStoreId(), request.getProductId(), request.getQty());
-    if (updated == 0) {
-      if (!stockRepository.existsById(new InventoryStockId(request.getStoreId(), request.getProductId()))) {
-        throw new ApiException(404, "PRODUCT_NOT_FOUND", "Product is not seeded for this store");
-      }
-      throw new ApiException(409, "SOLD_OUT", "Not enough stock");
+    if (!waitingRoom.tryEnter(request.getStoreId(), request.getProductId())) {
+      long position = waitingRoom.enqueue(request.getStoreId(), request.getProductId(), userId);
+      throw new ApiException(
+          429,
+          "WAITING_ROOM",
+          "Product is busy, wait and retry",
+          1,
+          true,
+          (int) position);
     }
 
-    InventoryStock stock = lockStock(request.getStoreId(), request.getProductId());
-    LocalDateTime now = LocalDateTime.now();
-    Reservation reservation = new Reservation();
-    reservation.setId(UUID.randomUUID().toString());
-    reservation.setStoreId(request.getStoreId());
-    reservation.setProductId(request.getProductId());
-    reservation.setUserId(userId);
-    reservation.setQty(request.getQty());
-    reservation.setStatus("RESERVED");
-    reservation.setExpiresAt(now.plusSeconds(properties.getReservationTtlSeconds()));
-    reservation.setCreatedAt(now);
-    reservation.setUpdatedAt(now);
-    reservationRepository.save(reservation);
+    try {
+      int updated = stockRepository.reserveStock(request.getStoreId(), request.getProductId(), request.getQty());
+      if (updated == 0) {
+        if (!stockRepository.existsById(new InventoryStockId(request.getStoreId(), request.getProductId()))) {
+          throw new ApiException(404, "PRODUCT_NOT_FOUND", "Product is not seeded for this store");
+        }
+        throw new ApiException(409, "SOLD_OUT", "Not enough stock");
+      }
 
-    Map<String, Object> payload = stockPayload(stock);
-    payload.put("reservation_id", reservation.getId());
-    payload.put("user_id", userId);
-    payload.put("qty", request.getQty());
-    payload.put("ttl_seconds", properties.getReservationTtlSeconds());
-    writeOutbox("inventory.reserved", stock, payload, reservation.getId());
-    return new ReserveResponse(reservation.getId());
+      InventoryStock stock = lockStock(request.getStoreId(), request.getProductId());
+      LocalDateTime now = LocalDateTime.now();
+      Reservation reservation = new Reservation();
+      reservation.setId(UUID.randomUUID().toString());
+      reservation.setStoreId(request.getStoreId());
+      reservation.setProductId(request.getProductId());
+      reservation.setUserId(userId);
+      reservation.setQty(request.getQty());
+      reservation.setStatus("RESERVED");
+      reservation.setExpiresAt(now.plusSeconds(properties.getReservationTtlSeconds()));
+      reservation.setCreatedAt(now);
+      reservation.setUpdatedAt(now);
+      reservationRepository.save(reservation);
+
+      Map<String, Object> payload = stockPayload(stock);
+      payload.put("reservation_id", reservation.getId());
+      payload.put("user_id", userId);
+      payload.put("qty", request.getQty());
+      payload.put("ttl_seconds", properties.getReservationTtlSeconds());
+      writeOutbox("inventory.reserved", stock, payload, reservation.getId());
+      waitingRoom.dequeue(request.getStoreId(), request.getProductId(), userId);
+      return new ReserveResponse(reservation.getId());
+    } finally {
+      waitingRoom.leave(request.getStoreId(), request.getProductId());
+    }
   }
 
   @Override

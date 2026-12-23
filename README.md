@@ -328,6 +328,7 @@ These stay off the Gateway.
 | `POST /internal/reservations/{id}/release` | 8081 | `X-Internal-Key` |
 | `POST /internal/payments` | 8085 | `X-Internal-Key` |
 | `POST /api/eval/replay` | 8083 | none, eval only |
+| `POST /api/eval/config` | Gateway | none, eval only |
 
 ## Feature status
 
@@ -338,6 +339,7 @@ These stay off the Gateway.
 | Eval setup, tokens in Redis | Done |
 | Atomic reserve, sold-out `409` | Done |
 | Per-user reserve rate limit `429` | Done |
+| Waiting room | Done |
 | Reservation TTL release | Done |
 | Checkout + `Idempotency-Key` | Done |
 | Payment mock SUCCESS / FAIL / TIMEOUT | Done |
@@ -347,7 +349,6 @@ These stay off the Gateway.
 | Catalog replay | Done, Catalog port `8083` only |
 | Notification rows from `order.*` events | Done |
 | Outbox to Redis stream `blinkut.events` | Done |
-| Waiting room | Not implemented |
 | Chaos pause/resume | Not implemented |
 | DLQ replay | Not implemented |
 | Prometheus / Grafana | Not implemented |

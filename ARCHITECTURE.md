@@ -203,6 +203,8 @@ Full DDL: [`db/schema.sql`](db/schema.sql).
 |---|---|---|
 | `auth:token:{token}` | Inventory, Checkout, Catalog | Bearer token to user id |
 | `ratelimit:reserve:{userId}:{second}` | Inventory | Per-user reserve limit |
+| `inflight:{storeId}:{productId}` | Inventory | Waiting room in-flight cap |
+| `wait:{storeId}:{productId}` | Inventory | Waiting room queue |
 | `catalog:{storeId}` | Catalog | Product list cache, TTL 15s |
 | `blinkut.events` | Inventory, Checkout, Catalog, Notification | Event stream |
 
@@ -279,13 +281,13 @@ Implemented:
 - Catalog consumer, cache, replay
 - Notification consumer
 - Per-user reserve rate limit
+- Waiting room
 - Docker Compose
 - Public deploy at `http://8.231.122.220:8080`
 - k6 load report, live oversell `0`
 
 Later:
 
-- Waiting room
 - Chaos and DLQ
 - Prometheus / Grafana
 - Ops copilot

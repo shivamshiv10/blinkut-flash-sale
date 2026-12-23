@@ -122,7 +122,8 @@ Inventory does this in order:
 
 1. Checks the bearer token in Redis. A missing or bad token returns `401`.
 2. Checks the rate limit. Too many reserve calls from one user return `429` and `Retry-After`.
-3. Runs one atomic update:
+3. Checks the waiting room. If too many reserves for this product are already in flight, the user is queued and the response is `429`, `Retry-After: 1`, `waiting_room: true`, and `position`.
+4. Runs one atomic update:
 
 ```sql
 UPDATE inventory
@@ -134,9 +135,9 @@ WHERE store_id = 's3'
   AND available >= 1
 ```
 
-4. If the update changes the row, Inventory creates a reservation with status `RESERVED` and a 120 second expiry.
-5. The response is `{ "reservation_id": "..." }`.
-6. If no row changes, the product is sold out and the response is `409`.
+5. If the update changes the row, Inventory creates a reservation with status `RESERVED` and a 120 second expiry.
+6. The response is `{ "reservation_id": "..." }`.
+7. If no row changes, the product is sold out and the response is `409`.
 
 This is the zero-oversell step. If stock is 3 and 20 users reserve at the same time, exactly 3 reserves succeed. The other 17 get `409`.
 
@@ -306,6 +307,7 @@ spring.jpa.properties.hibernate.jdbc.time_zone=Asia/Kolkata
 blinkut.eval-enabled=${EVAL_ENDPOINTS_ENABLED:true}
 blinkut.reservation-ttl-seconds=${RESERVATION_TTL_SECONDS:120}
 blinkut.reserve-max-per-second=${RESERVE_MAX_PER_SECOND:30}
+blinkut.reserve-max-inflight=${RESERVE_MAX_INFLIGHT:200}
 blinkut.internal-api-key=${INTERNAL_API_KEY:dev-internal-key}
 ```
 
@@ -316,6 +318,7 @@ These are project settings. `BlinkutProperties` reads them. `${NAME:default}` me
 | `blinkut.eval-enabled` | `true` | Turns `POST /api/eval/setup` on or off |
 | `blinkut.reservation-ttl-seconds` | `120` | Holds reserved stock for 120 seconds |
 | `blinkut.reserve-max-per-second` | `30` | One user can send at most 30 reserve calls per second |
+| `blinkut.reserve-max-inflight` | `200` | Max reserves in flight for one store + product |
 | `blinkut.internal-api-key` | `dev-internal-key` | Key for Checkout confirm and release calls |
 
 `blinkut.eval-enabled`

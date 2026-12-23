@@ -34,6 +34,7 @@ services:
       REDIS_PORT: 6379
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
       EVAL_ENDPOINTS_ENABLED: ${EVAL_ENDPOINTS_ENABLED:-true}
+      RESERVE_MAX_INFLIGHT: ${RESERVE_MAX_INFLIGHT:-200}
       JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xms128m -Xmx384m}
     depends_on:
       mysql:

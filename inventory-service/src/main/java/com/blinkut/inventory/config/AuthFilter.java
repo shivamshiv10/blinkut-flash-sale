@@ -25,7 +25,7 @@ public class AuthFilter extends OncePerRequestFilter {
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
     String path = request.getRequestURI();
-    if (path.startsWith("/actuator") || path.equals("/api/eval/setup")) {
+    if (path.startsWith("/actuator") || path.equals("/api/eval/setup") || path.equals("/api/eval/config")) {
       chain.doFilter(request, response);
       return;
     }

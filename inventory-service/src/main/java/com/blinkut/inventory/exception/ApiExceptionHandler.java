@@ -13,6 +13,9 @@ public class ApiExceptionHandler {
     if (ex.getRetryAfterSeconds() != null) {
       builder.header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()));
     }
-    return builder.body(new ErrorResponse(ex.getCode(), ex.getMessage()));
+    ErrorResponse body = new ErrorResponse(ex.getCode(), ex.getMessage());
+    body.setWaitingRoom(ex.getWaitingRoom());
+    body.setPosition(ex.getPosition());
+    return builder.body(body);
   }
 }

@@ -7,6 +7,7 @@ public class BlinkutProperties {
   private boolean evalEnabled = true;
   private int reservationTtlSeconds = 120;
   private int reserveMaxPerSecond = 30;
+  private int reserveMaxInflight = 200;
   private String internalApiKey = "dev-internal-key";
 
   public boolean isEvalEnabled() {
@@ -31,6 +32,14 @@ public class BlinkutProperties {
 
   public void setReserveMaxPerSecond(int reserveMaxPerSecond) {
     this.reserveMaxPerSecond = reserveMaxPerSecond;
+  }
+
+  public int getReserveMaxInflight() {
+    return reserveMaxInflight;
+  }
+
+  public void setReserveMaxInflight(int reserveMaxInflight) {
+    this.reserveMaxInflight = reserveMaxInflight;
   }
 
   public String getInternalApiKey() {
