@@ -94,6 +94,14 @@ docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=http://8.231.122.220:
 
 `BASE_URL`, `STOCK`, and `VUS` are configurable. Sold-out `409` is a business result, not a script error.
 
+## Automated tests
+
+```powershell
+powershell -File tests/run.ps1
+```
+
+Details: [`tests/README.md`](tests/README.md).
+
 ## Local setup without Docker for the Java services
 
 ### 1. Start MySQL and Redis
@@ -353,6 +361,7 @@ These stay off the Gateway.
 | DLQ replay | Not implemented |
 | Prometheus / Grafana | Not implemented |
 | Ops copilot | Not implemented |
+| Automated API tests | Done |
 | k6 load report | Done. Live run oversell `0` |
 | Docker Compose | Done |
 | Public deploy | Done. Live URL `http://8.231.122.220:8080` until 31 Jan |
@@ -382,6 +391,7 @@ blinkut-flash-sale/
   docs/events.md
   loadtest/flash.js
   loadtest/REPORT.md
+  tests/run.ps1
   docker-compose.yml
   .env.example
   gateway/
