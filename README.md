@@ -84,6 +84,16 @@ Stop:
 docker compose down
 ```
 
+## Load test
+
+k6 script: [`loadtest/flash.js`](loadtest/flash.js). Latest live report: [`loadtest/REPORT.md`](loadtest/REPORT.md).
+
+```powershell
+docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=http://8.231.122.220:8080 -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
+```
+
+`BASE_URL`, `STOCK`, and `VUS` are configurable. Sold-out `409` is a business result, not a script error.
+
 ## Local setup without Docker for the Java services
 
 ### 1. Start MySQL and Redis
@@ -342,7 +352,7 @@ These stay off the Gateway.
 | DLQ replay | Not implemented |
 | Prometheus / Grafana | Not implemented |
 | Ops copilot | Not implemented |
-| k6 load report | Not implemented |
+| k6 load report | Done. Live run oversell `0` |
 | Docker Compose | Done |
 | Public deploy | Done. Live URL `http://8.231.122.220:8080` until 31 Jan |
 
@@ -369,6 +379,8 @@ blinkut-flash-sale/
   db/schema.sql
   docs/openapi.yaml
   docs/events.md
+  loadtest/flash.js
+  loadtest/REPORT.md
   docker-compose.yml
   .env.example
   gateway/

@@ -281,6 +281,7 @@ Implemented:
 - Per-user reserve rate limit
 - Docker Compose
 - Public deploy at `http://8.231.122.220:8080`
+- k6 load report, live oversell `0`
 
 Later:
 
@@ -288,7 +289,6 @@ Later:
 - Chaos and DLQ
 - Prometheus / Grafana
 - Ops copilot
-- k6 report
 
 ## Ports
 
