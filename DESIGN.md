@@ -10,7 +10,7 @@ This design must ensure that during the spike **not a single extra unit is sold*
 
 Running system: [`ARCHITECTURE.md`](ARCHITECTURE.md). Setup and APIs: [`README.md`](README.md). Contracts: [`docs/openapi.yaml`](docs/openapi.yaml), [`docs/events.md`](docs/events.md), [`db/schema.sql`](db/schema.sql).
 
-Live public API: `http://8.231.122.220:8080`  
+Live public API: `https://8-231-122-220.nip.io`  
 Local public API: `http://localhost:8080`
 
 ---

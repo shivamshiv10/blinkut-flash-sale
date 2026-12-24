@@ -2,7 +2,7 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter, Rate } from "k6/metrics";
 
-const BASE_URL = __ENV.BASE_URL || "http://8.231.122.220:8080";
+const BASE_URL = __ENV.BASE_URL || "https://8-231-122-220.nip.io";
 const STORE_ID = __ENV.STORE_ID || "s1";
 const PRODUCT_ID = __ENV.PRODUCT_ID || "p1";
 const STOCK = Number(__ENV.STOCK || 20);

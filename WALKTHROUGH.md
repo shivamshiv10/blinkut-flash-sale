@@ -1,12 +1,12 @@
 # Blinkut Flash Sale — Walkthrough and live test cases
 
-Use this file for the 20-minute code walkthrough. Live tests below were run on **24 Dec 2026** against `http://8.231.122.220:8080`.
+Use this file for the 20-minute code walkthrough. Current live public API is `https://8-231-122-220.nip.io`. Earlier live checks on 24 Dec 2026 used `http://8.231.122.220:8080`.
 
 There is no website UI. Open health in the browser. Run every other case in Postman or curl, then screenshot the request and the response.
 
-Live public API: `http://8.231.122.220:8080`  
+Live public API: `https://8-231-122-220.nip.io`  
 GitHub: `https://github.com/shivamshiv10/blinkut-flash-sale`  
-Health: `http://8.231.122.220:8080/actuator/health`
+Health: `https://8-231-122-220.nip.io/actuator/health`
 
 ---
 
@@ -99,7 +99,7 @@ seed_stock = available + reserved + confirmed_qty
 Base URL for every call:
 
 ```text
-http://8.231.122.220:8080
+https://8-231-122-220.nip.io
 ```
 
 After every case, screenshot the URL, headers, body, status code, and response.
@@ -111,7 +111,7 @@ Use a **new** `product_id` and a **new** `Idempotency-Key` for each run. Old key
 Browser:
 
 ```text
-GET http://8.231.122.220:8080/actuator/health
+GET https://8-231-122-220.nip.io/actuator/health
 ```
 
 Pass: `{"status":"UP"}`  
@@ -331,7 +331,7 @@ Live 24 Dec: **PASS** after 125 seconds.
 ### Case 20 — k6 load test
 
 ```powershell
-docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=http://8.231.122.220:8080 -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
+docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=https://8-231-122-220.nip.io -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
 ```
 
 Pass: reserve `200` = 20, sold out `409` = 10, confirmed = 20, oversell `0`.  

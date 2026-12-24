@@ -52,7 +52,7 @@ Catalog also uses Redis:
 
 ## APIs
 
-Public API goes through the Gateway. Live: `http://8.231.122.220:8080`. Local: `http://localhost:8080`.
+Public API goes through the Gateway. Live: `https://8-231-122-220.nip.io`. Local: `http://localhost:8080`.
 
 | API | Who calls it | What it does |
 |---|---|---|
@@ -95,7 +95,7 @@ The payload is a full stock snapshot, not a plus/minus change. That is why Catal
 ## Step 2 — get store products
 
 ```http
-GET http://8.231.122.220:8080/api/stores/s1/products
+GET https://8-231-122-220.nip.io/api/stores/s1/products
 Authorization: Bearer <token>
 ```
 
@@ -275,4 +275,4 @@ cd C:\Code\blinkut-flash-sale\catalog-service
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Catalog is ready when it is listening on port `8083`. Public product reads still go to the Gateway. Local: `http://localhost:8080`. Live: `http://8.231.122.220:8080`.
+Catalog is ready when it is listening on port `8083`. Public product reads still go to the Gateway. Local: `http://localhost:8080`. Live: `https://8-231-122-220.nip.io`.

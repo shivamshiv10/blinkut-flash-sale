@@ -1,5 +1,5 @@
 param(
-  [string]$BaseUrl = $(if ($env:BASE_URL) { $env:BASE_URL } else { "http://8.231.122.220:8080" })
+  [string]$BaseUrl = $(if ($env:BASE_URL) { $env:BASE_URL } else { "https://8-231-122-220.nip.io" })
 )
 
 $ErrorActionPreference = "Stop"

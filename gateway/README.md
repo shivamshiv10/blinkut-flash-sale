@@ -4,7 +4,7 @@ This file is for anyone new to the project. It explains what the Gateway does, w
 
 ## In one line
 
-**The Gateway is Blinkut's public entry point.** The app, browser, or test script sends every public API call to one Gateway address. Live: `http://8.231.122.220:8080`. Local: `http://localhost:8080`. The Gateway reads the URL, forwards the request to the right service, and returns that service's response.
+**The Gateway is Blinkut's public entry point.** The app, browser, or test script sends every public API call to one Gateway address. Live: `https://8-231-122-220.nip.io`. Local: `http://localhost:8080`. The Gateway reads the URL, forwards the request to the right service, and returns that service's response.
 
 The Gateway does not keep stock, orders, payments, or catalog data.
 
@@ -27,7 +27,7 @@ Without a gateway, the app would have to remember a separate address for every s
 - If a service port changes later, every client breaks.
 - Internal APIs such as `/internal/reservations/.../confirm` would be open to the outside.
 
-With the Gateway, the client needs only **one address**. Live that address is `http://8.231.122.220:8080`. Locally it is `http://localhost:8080`.
+With the Gateway, the client needs only **one address**. Live that address is `https://8-231-122-220.nip.io`. Locally it is `http://localhost:8080`.
 
 The assignment also asks for this: the required public APIs should live on one host.
 
@@ -37,7 +37,7 @@ The assignment also asks for this: the required public APIs should live on one h
 
 The client does not call Inventory, Checkout, or Catalog directly. It calls the Gateway. Checkout then calls Inventory and Payment from inside the system.
 
-The notification worker and payment mock are not public. Their work happens internally. The payment mock sends the webhook straight to Checkout `:8082`. An outside caller can send the webhook to the Gateway: live `http://8.231.122.220:8080/api/payments/webhook`, local `http://localhost:8080/api/payments/webhook`.
+The notification worker and payment mock are not public. Their work happens internally. The payment mock sends the webhook straight to Checkout `:8082`. An outside caller can send the webhook to the Gateway: live `https://8-231-122-220.nip.io/api/payments/webhook`, local `http://localhost:8080/api/payments/webhook`.
 
 ## How the Gateway chooses a service
 
@@ -71,7 +71,7 @@ These paths stay off the Gateway, because they are service-to-service work:
 The user adds an item to the cart. The app sends this request:
 
 ```http
-POST http://8.231.122.220:8080/api/cart/reserve
+POST https://8-231-122-220.nip.io/api/cart/reserve
 Authorization: Bearer <token>
 Content-Type: application/json
 
@@ -95,7 +95,7 @@ The Gateway returns that response to the app. Inventory made the stock decision.
 ## Example 2 — view a store's products
 
 ```http
-GET http://8.231.122.220:8080/api/stores/s3/products
+GET https://8-231-122-220.nip.io/api/stores/s3/products
 Authorization: Bearer <token>
 ```
 
@@ -104,7 +104,7 @@ The path matches `/api/stores/**`, so the Gateway forwards the request to Catalo
 ## Example 3 — checkout
 
 ```http
-POST http://8.231.122.220:8080/api/checkout
+POST https://8-231-122-220.nip.io/api/checkout
 Authorization: Bearer <token>
 Idempotency-Key: order-123
 Content-Type: application/json
@@ -119,7 +119,7 @@ The Gateway forwards this to Checkout `:8082`. Checkout creates the order, start
 After payment, the mock sends this webhook:
 
 ```http
-POST http://8.231.122.220:8080/api/payments/webhook
+POST https://8-231-122-220.nip.io/api/payments/webhook
 X-Signature: t=<unix>,v1=<hmac>
 ```
 
@@ -127,12 +127,12 @@ The Gateway also forwards the webhook to Checkout. If payment succeeds, the orde
 
 ## Example 4 — opening `/` in the browser
 
-`http://8.231.122.220:8080/` has no route, so the Gateway returns `404`. Locally the same check is `http://localhost:8080/`.
+`https://8-231-122-220.nip.io/` has no route, so the Gateway returns `404`. Locally the same check is `http://localhost:8080/`.
 
 This does not mean the Gateway is down. The Gateway is not a website. The health check is here:
 
 ```text
-http://8.231.122.220:8080/actuator/health
+https://8-231-122-220.nip.io/actuator/health
 ```
 
 Local health: `http://localhost:8080/actuator/health`.
@@ -182,4 +182,4 @@ Netty started on port 8080
 Started GatewayApplication
 ```
 
-After that, the local public API is `http://localhost:8080`. The live public API is `http://8.231.122.220:8080`.
+After that, the local public API is `http://localhost:8080`. The live public API is `https://8-231-122-220.nip.io`.

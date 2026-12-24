@@ -56,7 +56,7 @@ The only HTTP endpoint is health. Local:
 http://localhost:8084/actuator/health
 ```
 
-To test Notification, run a checkout on the Gateway, then read MySQL. Live public checkout goes to `http://8.231.122.220:8080`.
+To test Notification, run a checkout on the Gateway, then read MySQL. Live public checkout goes to `https://8-231-122-220.nip.io`.
 
 ## Step 1 — Checkout publishes an order event
 
@@ -207,4 +207,4 @@ cd C:\Code\blinkut-flash-sale\notification-worker
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Notification is ready when it is listening on port `8084`. There is no Postman call for the business flow. After checkout on the Gateway, check the `notifications` table. Live checkout uses `http://8.231.122.220:8080`.
+Notification is ready when it is listening on port `8084`. There is no Postman call for the business flow. After checkout on the Gateway, check the `notifications` table. Live checkout uses `https://8-231-122-220.nip.io`.

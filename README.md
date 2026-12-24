@@ -2,10 +2,10 @@
 
 Blinkut Flash Sale is a backend for a festival drop. Users reserve limited stock, check out, and pay. The system must not sell more units than exist, must not create two orders for the same checkout key, and must show catalog stock within seconds of a reserve, confirm, or release.
 
-Live public API: `http://8.231.122.220:8080`  
+Live public API: `https://8-231-122-220.nip.io`  
 Local public API: `http://localhost:8080`
 
-Health: [`http://8.231.122.220:8080/actuator/health`](http://8.231.122.220:8080/actuator/health) should return `{"status":"UP"}`.
+Health: [`https://8-231-122-220.nip.io/actuator/health`](https://8-231-122-220.nip.io/actuator/health) should return `{"status":"UP"}`.
 
 Architecture, data model, and trade-offs: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 
@@ -71,12 +71,12 @@ Local Compose public API: `http://localhost:8080`
 The current live deploy is on a Google Cloud VM:
 
 ```text
-http://8.231.122.220:8080
+https://8-231-122-220.nip.io
 ```
 
-Only port `8080` is public. Ports `8081`–`8085`, MySQL, and Redis stay inside the VM. Keep that VM running until 31 Jan.
+Public HTTPS is `https://8-231-122-220.nip.io`. Caddy terminates TLS on ports `80` and `443` and forwards to Gateway `8080`. Ports `8081`–`8085`, MySQL, and Redis stay inside the VM. Keep that VM running until 31 Jan.
 
-To deploy another server, clone this repo, copy `.env`, open port `8080`, then run the same Compose command. Point the submit form at `http://SERVER_IP:8080`.
+To deploy another server, clone this repo, copy `.env`, open ports `80` and `443`, then run the same Compose command. Put HTTPS in front of Gateway `8080`. Point the submit form at the public HTTPS URL.
 
 Stop:
 
@@ -89,7 +89,7 @@ docker compose down
 k6 script: [`loadtest/flash.js`](loadtest/flash.js). Latest live report: [`loadtest/REPORT.md`](loadtest/REPORT.md).
 
 ```powershell
-docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=http://8.231.122.220:8080 -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
+docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=https://8-231-122-220.nip.io -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
 ```
 
 `BASE_URL`, `STOCK`, and `VUS` are configurable. Sold-out `409` is a business result, not a script error.
@@ -209,25 +209,25 @@ CHECKOUT_WEBHOOK_URL=http://localhost:8082/api/payments/webhook
 Use the live Gateway for public API tests:
 
 ```text
-http://8.231.122.220:8080
+https://8-231-122-220.nip.io
 ```
 
 Open this in the browser:
 
 ```text
-http://8.231.122.220:8080/actuator/health
+https://8-231-122-220.nip.io/actuator/health
 ```
 
 Expected: `{"status":"UP"}`. There is no website UI. `/` returns `404`. POST APIs need Postman or curl.
 
-The happy-path examples below use the live URL. For a local run, replace `http://8.231.122.220:8080` with `http://localhost:8080`.
+The happy-path examples below use the live URL. For a local run, replace `https://8-231-122-220.nip.io` with `http://localhost:8080`.
 
 ## Test logins
 
 There is no static username/password. `POST /api/eval/setup` creates users and bearer tokens.
 
 ```http
-POST http://8.231.122.220:8080/api/eval/setup
+POST https://8-231-122-220.nip.io/api/eval/setup
 Content-Type: application/json
 
 {
@@ -277,7 +277,7 @@ Full request and response contracts: [`docs/openapi.yaml`](docs/openapi.yaml).
 Reserve:
 
 ```http
-POST http://8.231.122.220:8080/api/cart/reserve
+POST https://8-231-122-220.nip.io/api/cart/reserve
 Authorization: Bearer tok_...
 Content-Type: application/json
 
@@ -291,7 +291,7 @@ Content-Type: application/json
 Checkout:
 
 ```http
-POST http://8.231.122.220:8080/api/checkout
+POST https://8-231-122-220.nip.io/api/checkout
 Authorization: Bearer tok_...
 Idempotency-Key: checkout-1
 Content-Type: application/json
@@ -312,14 +312,14 @@ Allowed values: `SUCCESS`, `FAIL`, `TIMEOUT`. If omitted, checkout sends `SUCCES
 Then poll:
 
 ```http
-GET http://8.231.122.220:8080/api/orders/ORDER_ID
+GET https://8-231-122-220.nip.io/api/orders/ORDER_ID
 Authorization: Bearer tok_...
 ```
 
 Catalog:
 
 ```http
-GET http://8.231.122.220:8080/api/stores/s1/products
+GET https://8-231-122-220.nip.io/api/stores/s1/products
 Authorization: Bearer tok_...
 ```
 

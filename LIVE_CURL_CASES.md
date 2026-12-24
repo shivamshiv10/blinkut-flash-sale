@@ -2,11 +2,11 @@
 
 Hit these yourself on the live URL. After each command, screenshot the full terminal: command, HTTP status, and JSON body.
 
-Live Gateway: `http://8.231.122.220:8080`
+Live Gateway: `https://8-231-122-220.nip.io`
 
 There is no UI. Browser is only for health. Every other case is `curl.exe` in PowerShell.
 
-Only port **8080** is public. Inventory `8081`, Checkout `8082`, Catalog `8083`, Notification `8084`, Payment `8085` stay inside the VM. Public curls still exercise those services, because Gateway forwards the call.
+Public HTTPS goes through Caddy to Gateway `8080`. Inventory `8081`, Checkout `8082`, Catalog `8083`, Notification `8084`, Payment `8085` stay inside the VM. Public curls still exercise those services, because Gateway forwards the call.
 
 Use a **new** `product_id` and a **new** `Idempotency-Key` every run.
 
@@ -15,7 +15,7 @@ Use a **new** `product_id` and a **new** `Idempotency-Key` every run.
 ## PowerShell setup
 
 ```powershell
-$B = "http://8.231.122.220:8080"
+$B = "https://8-231-122-220.nip.io"
 $T = "$env:TEMP\blinkut-curl"
 New-Item -ItemType Directory -Force -Path $T | Out-Null
 ```
@@ -37,7 +37,7 @@ Pass: `HTTP/1.1 200` and `{"status":"UP"}`
 Browser screenshot also counts:
 
 ```text
-http://8.231.122.220:8080/actuator/health
+https://8-231-122-220.nip.io/actuator/health
 ```
 
 ---
@@ -481,7 +481,7 @@ If Start-Job is slow and you get fewer than 10 successes, run Case 21 k6 instead
 Service: all public buy path
 
 ```powershell
-docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=http://8.231.122.220:8080 -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
+docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=https://8-231-122-220.nip.io -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
 ```
 
 Pass screenshot: `reserve_200` 20, `sold_out_409` 10, `order_confirmed` 20, oversell `0` in the last JSON line.
@@ -562,7 +562,7 @@ export default function (data) {
 }
 '@ | Set-Content -Encoding ascii "$T\ratelimit.js"
 
-docker run --rm -i -v "${T}:/scripts" -e BASE_URL=http://8.231.122.220:8080 grafana/k6 run /scripts/ratelimit.js
+docker run --rm -i -v "${T}:/scripts" -e BASE_URL=https://8-231-122-220.nip.io grafana/k6 run /scripts/ratelimit.js
 ```
 
 Pass: log lines with `429`, `Retry-After=1`, `RATE_LIMITED`

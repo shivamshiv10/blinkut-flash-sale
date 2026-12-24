@@ -60,7 +60,7 @@ Example, starting stock 3:
 
 ## APIs
 
-Public APIs go through the Gateway. Live: `http://8.231.122.220:8080`. Local: `http://localhost:8080`.
+Public APIs go through the Gateway. Live: `https://8-231-122-220.nip.io`. Local: `http://localhost:8080`.
 
 | API | Who calls it | What it does |
 |---|---|---|
@@ -82,7 +82,7 @@ Internal calls need the header `X-Internal-Key`.
 Tests start by loading stock:
 
 ```http
-POST http://8.231.122.220:8080/api/eval/setup
+POST https://8-231-122-220.nip.io/api/eval/setup
 Content-Type: application/json
 
 {
@@ -107,7 +107,7 @@ This endpoint works only when eval is enabled. Local default is on.
 The user adds an item to the cart:
 
 ```http
-POST http://8.231.122.220:8080/api/cart/reserve
+POST https://8-231-122-220.nip.io/api/cart/reserve
 Authorization: Bearer <token>
 Content-Type: application/json
 
@@ -412,4 +412,4 @@ cd C:\Code\blinkut-flash-sale\inventory-service
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Inventory is ready when it is listening on port `8081`. Public calls still go to the Gateway on port `8080`. Local test: `http://localhost:8080`. Live test: `http://8.231.122.220:8080`.
+Inventory is ready when it is listening on port `8081`. Public calls still go to the Gateway on port `8080`. Local test: `http://localhost:8080`. Live test: `https://8-231-122-220.nip.io`.

@@ -2,7 +2,7 @@
 
 These tests call the public Gateway. They do not need Java or Maven.
 
-Default target: `http://8.231.122.220:8080`
+Default target: `https://8-231-122-220.nip.io`
 
 ```powershell
 powershell -File tests/run.ps1

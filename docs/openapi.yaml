@@ -6,12 +6,12 @@ info:
     Public flash-sale API. Clients call the Gateway only.
     JSON fields are snake_case.
 
-    Live server: http://8.231.122.220:8080
+    Live server: https://8-231-122-220.nip.io
     Local server: http://localhost:8080
 
     Event schemas: docs/events.md
 servers:
-  - url: http://8.231.122.220:8080
+  - url: https://8-231-122-220.nip.io
     description: Live Gateway
   - url: http://localhost:8080
     description: Local Gateway

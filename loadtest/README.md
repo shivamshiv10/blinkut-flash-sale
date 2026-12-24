@@ -6,7 +6,7 @@ The script is configurable:
 
 | Env | Default | Meaning |
 |---|---|---|
-| `BASE_URL` | `http://8.231.122.220:8080` | Gateway URL |
+| `BASE_URL` | `https://8-231-122-220.nip.io` | Gateway URL |
 | `STOCK` | `20` | Units seeded for `s1` / `p1` |
 | `VUS` | `30` | Concurrent users. Each user reserves once |
 | `STORE_ID` | `s1` | Store |
@@ -19,7 +19,7 @@ Sold-out `409` is a business result, not a script error.
 From the repo root:
 
 ```powershell
-docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=http://8.231.122.220:8080 -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
+docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=https://8-231-122-220.nip.io -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
 ```
 
 Local Gateway:

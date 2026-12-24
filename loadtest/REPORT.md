@@ -2,6 +2,7 @@
 
 Date: 23 Dec 2026  
 Target: live Gateway `http://8.231.122.220:8080`  
+Current public URL: `https://8-231-122-220.nip.io`  
 Script: [`flash.js`](flash.js)
 
 ## Run
@@ -53,5 +54,5 @@ Checkout still has older `CONFIRMED` rows for `s1` / `p1` from earlier manual te
 ## How to rerun
 
 ```powershell
-docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=http://8.231.122.220:8080 -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
+docker run --rm -i -v ${PWD}/loadtest:/scripts -e BASE_URL=https://8-231-122-220.nip.io -e STOCK=20 -e VUS=30 grafana/k6 run /scripts/flash.js
 ```

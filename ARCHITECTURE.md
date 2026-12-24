@@ -6,7 +6,7 @@ Design notes live in [`DESIGN.md`](DESIGN.md). Setup and API usage live in [`REA
 
 OpenAPI contracts: [`docs/openapi.yaml`](docs/openapi.yaml). Event payloads: [`docs/events.md`](docs/events.md).
 
-Live public API: `http://8.231.122.220:8080`. Local public API: `http://localhost:8080`. Only Gateway port `8080` is public on the live VM.
+Live public API: `https://8-231-122-220.nip.io`. Local public API: `http://localhost:8080`. On the live VM, Caddy serves HTTPS and forwards to Gateway `8080`. Ports `8081`–`8085` stay private.
 
 ## In one line
 
@@ -339,7 +339,7 @@ Implemented:
 - Per-user reserve rate limit
 - Waiting room
 - Docker Compose
-- Public deploy at `http://8.231.122.220:8080`
+- Public deploy at `https://8-231-122-220.nip.io`
 - k6 load report, live oversell `0`
 
 Later:
