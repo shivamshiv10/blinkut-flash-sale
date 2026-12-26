@@ -12,7 +12,7 @@ Token / reservation_id / order_id response se copy karke agli command mein paste
 curl.exe -i https://8-231-122-220.nip.io/actuator/health
 ```
 
-![alt text](image.png)
+![alt text](image-10.png)
 
 ---
 
@@ -22,7 +22,7 @@ curl.exe -i https://8-231-122-220.nip.io/actuator/health
 curl.exe -i -X POST "https://8-231-122-220.nip.io/api/eval/setup" -H "Content-Type: application/json" -d "{\"store_id\":\"s1\",\"product_id\":\"p-live-1\",\"stock\":10,\"users\":2}"
 ```
 
-![alt text](image-1.png)
+![alt text](image-9.png)
 
 Response se `token` copy karo.
 
@@ -36,7 +36,7 @@ Response se `token` copy karo.
 curl.exe -i "https://8-231-122-220.nip.io/api/stores/s1/products" -H "Authorization: Bearer TOKEN"
 ```
 
-![alt text](image-3.png)
+![alt text](image-11.png)
 
 ---
 
@@ -46,7 +46,7 @@ curl.exe -i "https://8-231-122-220.nip.io/api/stores/s1/products" -H "Authorizat
 curl.exe -i "https://8-231-122-220.nip.io/api/stores/s1/products"
 ```
 
-![alt text](image-2.png)
+![alt text](image-12.png)
 
 ---
 
@@ -56,7 +56,7 @@ curl.exe -i "https://8-231-122-220.nip.io/api/stores/s1/products"
 curl.exe -i -X POST "https://8-231-122-220.nip.io/api/cart/reserve" -H "Content-Type: application/json" -d "{\"store_id\":\"s1\",\"product_id\":\"p-live-1\",\"qty\":1}"
 ```
 
-![alt text](image-4.png)
+![alt text](image-13.png)
 
 ---
 
@@ -66,7 +66,7 @@ curl.exe -i -X POST "https://8-231-122-220.nip.io/api/cart/reserve" -H "Content-
 curl.exe -i -X POST "https://8-231-122-220.nip.io/api/cart/reserve" -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" -d "{\"store_id\":\"s1\",\"product_id\":\"p-live-1\",\"qty\":1}"
 ```
 
-![alt text](image-5.png)
+![alt text](image-14.png)
 
 Response se `reservation_id` copy karo.
 
@@ -78,7 +78,7 @@ Response se `reservation_id` copy karo.
 curl.exe -i "https://8-231-122-220.nip.io/api/stores/s1/products" -H "Authorization: Bearer TOKEN"
 ```
 
-![alt text](image-6.png)
+![alt text](image-15.png)
 ---
 
 ## Case 8 — Sold out setup
@@ -87,7 +87,7 @@ curl.exe -i "https://8-231-122-220.nip.io/api/stores/s1/products" -H "Authorizat
 curl.exe -i -X POST "https://8-231-122-220.nip.io/api/eval/setup" -H "Content-Type: application/json" -d "{\"store_id\":\"s1\",\"product_id\":\"p-live-sold\",\"stock\":1,\"users\":2}"
 ```
 
-![alt text](image-7.png)
+![alt text](image-16.png)
 
 User 1:
 
@@ -95,13 +95,15 @@ User 1:
 curl.exe -i -X POST "https://8-231-122-220.nip.io/api/cart/reserve" -H "Authorization: Bearer TOKEN1" -H "Content-Type: application/json" -d "{\"store_id\":\"s1\",\"product_id\":\"p-live-sold\",\"qty\":1}"
 ```
 
+![alt text](image-17.png)
+
 User 2:
 
 ```bash
 curl.exe -i -X POST "https://8-231-122-220.nip.io/api/cart/reserve" -H "Authorization: Bearer TOKEN2" -H "Content-Type: application/json" -d "{\"store_id\":\"s1\",\"product_id\":\"p-live-sold\",\"qty\":1}"
 ```
 
-![alt text](image-8.png)
+![alt text](image-18.png)
 
 ---
 
